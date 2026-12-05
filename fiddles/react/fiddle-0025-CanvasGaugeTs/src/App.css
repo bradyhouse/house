@@ -1,0 +1,26 @@
+body {
+  margin: 0;
+  background: #0b0f0c;
+  color: #9dffb0;
+  font: 16px/1.5 ui-monospace, Menlo, monospace;
+}
+
+.app {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+canvas {
+  display: block;
+  margin: 1rem auto;
+  border: 1px solid #1f3a26;
+  border-radius: 8px;
+}
+
+input[type='range'] {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+}
