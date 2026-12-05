@@ -1,0 +1,6 @@
+{
+  "framework": "next",
+  "name": "fiddle-0005-FormValidation",
+  "start": "npm run dev -- --port 5173",
+  "createdAt": "2026-12-05T17:23:02.375Z"
+}

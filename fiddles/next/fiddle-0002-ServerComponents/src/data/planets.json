@@ -1,0 +1,10 @@
+[
+  { "name": "Mercury", "kind": "rocky", "moons": 0 },
+  { "name": "Venus", "kind": "rocky", "moons": 0 },
+  { "name": "Earth", "kind": "rocky", "moons": 1 },
+  { "name": "Mars", "kind": "rocky", "moons": 2 },
+  { "name": "Jupiter", "kind": "gas giant", "moons": 95 },
+  { "name": "Saturn", "kind": "gas giant", "moons": 146 },
+  { "name": "Uranus", "kind": "ice giant", "moons": 28 },
+  { "name": "Neptune", "kind": "ice giant", "moons": 16 }
+]

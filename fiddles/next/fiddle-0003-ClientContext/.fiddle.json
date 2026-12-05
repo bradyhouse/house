@@ -1,0 +1,6 @@
+{
+  "framework": "next",
+  "name": "fiddle-0003-ClientContext",
+  "start": "npm run dev -- --port 5173",
+  "createdAt": "2026-12-05T17:22:32.779Z"
+}
