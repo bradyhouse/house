@@ -11,11 +11,11 @@ Cathode Gauge
 
 ### Description
 
-Rung 2 of the React-on-Cathode ladder: wrap Cathode's framework-free `drawGauge` (from `@hetalhouse/cathode/core`) in a React component, then animate the needle with `requestAnimationFrame` and effect cleanup. **Exercise:** `src/CathodeGauge.tsx` is a stub for you to write; `npm test` defines done.
+A live, simulated long/short book drawn with Cathode's `drawGauge` inside React: a hero gauge with a margin meter, three per-book gauges, three themes, pause, a volatility knob and shock buttons. Needles glide with `requestAnimationFrame`; the feed is an external store read with `useSyncExternalStore`.
 
 ### Tags
 
-react, hooks, useEffect, cleanup, requestAnimationFrame, canvas, cathode, cathode-ladder
+react, hooks, useEffect, useSyncExternalStore, cleanup, requestAnimationFrame, canvas, cathode
 
 ### Forked From
 
@@ -25,44 +25,31 @@ fiddle-0025-CanvasGaugeTs
 
 n/a
 
-## The exercise
+## What it shows
 
-In 0025 you wrote the drawing yourself. Here Cathode does the drawing — you write the **React half**: the component around it. (That is exactly how the Vue `CathodeGauge.vue` is built: lifecycle around a pure `drawGauge()`.)
-
-`App.tsx` is finished (slider + jump buttons own `value`). You write `CathodeGauge.tsx`.
+Cathode ([`@hetalhouse/cathode`](https://www.npmjs.com/package/@hetalhouse/cathode)) is a Vue + three.js CRT library, but its drawing code is framework-free. The `/core` entry exports `drawGauge(canvas, options)` with no Vue or three.js attached, so React can use the same gauge as the Vue component. **Cathode draws; React owns the lifecycle.**
 
 ```sh
-npm install              # needs @hetalhouse/cathode >= 0.26.0 (the /core entry)
+npm install
 npx playwright install   # once
-npm run dev              # :5173
-npm test                 # red → green as you finish each step
+npm run dev              # :5173      (?seed=7 changes the simulated market)
+npm test                 # 10 checks
 ```
 
-### Steps
+## Where to read the code
 
-1. **Call `drawGauge` once.** Size the backing store for retina (`width = 360 × dpr`, as in 0025), then call
-   `drawGauge(canvas, {...})` — the commented call in the stub lists every option. Read what each means in
-   [`CanvasGauge.ts`](https://github.com/hetalhouse/cathode/blob/main/src/CanvasGauge.ts) (`GaugeDrawOpts`).
-   `shown` is where the needle **is**; `value` is where it is **going**. For now they're equal.
-2. **Follow the prop.** Make the effect re-run when `value` changes. Derive `readout` (`"+40"`) and `stance`
-   (`NET LONG` / `NET SHORT` / `FLAT`) from the sign. Why is `stance` a derived value rather than `useState`?
-3. **Glide.** Hold the needle's current position somewhere that **does not trigger a re-render** (`useRef`!),
-   and each animation frame move it a fraction toward `value` (ease-out: `shown += (value - shown) * 0.2`),
-   calling `drawGauge` each frame. Then:
-   - **Stop** when it's within a hair of the target (`Math.abs(value - shown) < 0.1` → snap to `value`, redraw, stop requesting frames). `step 3b` checks you don't loop forever.
-   - **Clean up.** Return a function from the effect that calls `cancelAnimationFrame`. `step 3c` interrupts a glide
-     mid-flight — without cleanup two loops fight over the needle.
+| File | What to look for |
+|---|---|
+| `src/CathodeGauge.tsx` | The wrapper. Backing store sized `CSS × devicePixelRatio` (retina). Needle position in a **`useRef`**, not state: it changes ~60×/s and must not re-render. A `requestAnimationFrame` glide that **stops** on arrival, and an effect that **returns a cleanup** cancelling the frame. Honours `prefers-reduced-motion`. `ResizeObserver` fills the container. |
+| `src/feed.ts` + `src/useFeed.ts` | The data isn't React's: a timer owns it. A tiny store (`subscribe` + `getSnapshot`, a **new immutable snapshot** per tick) read with **`useSyncExternalStore`**. First subscriber starts the clock, last one stops it. Seeded PRNG, so a given `?seed=` always tells the same story. |
+| `src/useMedia.ts` | `matchMedia` as another external store; the hero canvas is taller on phones because the chips wrap. |
+| `src/App.tsx` | Everything *derived* is computed during render, never stored: the stance (`NET LONG` / `NET SHORT` / `FLAT`), margin tone, caption, chips. The only `useState` is the theme. |
+| `tests/smoke.spec.ts` | What "working" means: all four gauges paint, retina backing store is 2×, the feed ticks, **pause really freezes it**, themes change pixels, the glide moves and then **stops asking for frames**, and interrupting a glide leaves **one** loop (checked via `data-shown`, the ref exposed for the purpose). |
 
-> Heads-up: `step 3b` and `step 3c` pass on the empty stub (nothing animates, so nothing loops). They only
-> mean something once `step 3` is green — re-run all of them at the end.
+## Notes on the tests
 
-### Questions to answer in your own words (add to this README when done)
+The glide tests were mutation-checked: deleting the effect's cleanup makes *interrupting a glide* go red (the abandoned loop keeps tugging the needle back, so it never reaches the target), and removing the stop condition makes *the loop STOPS* go red. A first version of the interrupt test passed without the cleanup (two competing loops settle into a steady wobble that looks stable in pixels), which is why the needle position is asserted instead.
 
-- Why is the needle position a `useRef` and not `useState`? What would happen to the frame rate with `useState`?
-- When exactly does React run the effect's cleanup function? Name two moments.
-- Why must the effect's dependency array include `value`, and what stale-closure bug appears if it doesn't?
-- `@hetalhouse/cathode/core` doesn't import Vue. Why does that matter for using it from React?
+## History
 
-### Where this goes next
-
-Rung 3 feeds a **stream** (simulated ticks) into `CathodeLog` / candle surfaces: external data → state → canvas, with `useSyncExternalStore` or a reducer.
+This fiddle began as rung 2 of a guided exercise (a stub `CathodeGauge.tsx` to write, with the same steps as tests). It is now the finished reference; `fiddle-0025-CanvasGaugeTs` remains the hand-drawn, canvas-only version.
