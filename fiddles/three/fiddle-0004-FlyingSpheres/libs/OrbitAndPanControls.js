@@ -9,7 +9,7 @@
 
 THREE.OrbitAndPanControls = function ( object, domElement ) {
 
-	THREE.EventDispatcher.call( this );
+	THREE.EventDispatcher.prototype.apply( this ); // r61-r71: mix in add/remove/dispatchEvent
 
 	this.enabled = true;
 

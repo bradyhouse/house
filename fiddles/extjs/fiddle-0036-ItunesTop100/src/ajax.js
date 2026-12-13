@@ -28,9 +28,8 @@ Ext.define('Fiddle.Ajax', {
 }, function (Ajax) {
   Ext.Ajax.setConfig({
     defaultHeaders: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json'
-    },
+            Accept: 'application/json'
+        },
     defaultPostHeader: 'application/json',
     useDefaultXhrHeader: false,
     withCredentials: true,

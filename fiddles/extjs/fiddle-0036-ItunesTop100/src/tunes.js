@@ -21,21 +21,9 @@ Ext.define('Fiddle.Tunes', {
     autoLoad: true
   },
   onStoreBeforeLoad: function (store, operation) {
-    var url = window.location.port ? 'http://' + window.location.hostname + ':' + window.location.port :
-      'http://' + window.location.hostname,
-      params = {
-        url: meta.urls.itunesRSSFeed,
-        allowOrigin: url,
-        convertToJson: false,
-        allowCredentials: true,
-        allowMethods: 'POST',
-        allowHeaders: 'Content-Type'
-      };
-
-    encodedParams = window.encodeURIComponent(params),
-      targetUrl = 'https://12-bradyhouse.rhcloud.com/passthru';
-    store.proxy.setUrl(targetUrl);
-    operation.setParams(params);
+    // The OpenShift pass-thru proxy (12-bradyhouse.rhcloud.com) is gone. Apple's RSS JSON feed
+    // is CORS-enabled (Access-Control-Allow-Origin: *), so just GET it directly.
+    store.proxy.setUrl(meta.urls.itunesRSSFeed);
   },
 
   onProxyLoad: function (operation) {

@@ -25,9 +25,9 @@
     };
 
     app.initComponent = function (hook) {
-        if (app.util.webGl.exists) {
-
-        }
+        hook.text(app.util.webGl.exists
+            ? 'WebGL is supported by this browser.'
+            : 'WebGL is NOT supported by this browser.');
     };
 
     $(document).ready(function () {
