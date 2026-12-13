@@ -1,6 +1,6 @@
 var meta = {
     fiddleHeader: 'Itunes Top 100 Videos',
-    fiddleSubHeader: 'POC that uses ExtJS to serve up the <a href="https://itunes.apple.com/us/rss/topsongs/limit=100/genre=20/explicit=true/xml" target="_blank">itunes top 100 videos rss feed</a>.  It accesses the feed via a CORS POST request to a <a href="http://12-bradyhouse.rhcloud.com/](http://12-bradyhouse.rhcloud.com/">node.js REST Service hosted on OpenShift.com</a>.  See <a href="https://github.com/bradyhouse/house/tree/master/fiddles/node/fiddle-0019-PassThruRest" target="_blank">Node POC #19</a>.' +
+    fiddleSubHeader: 'POC that uses ExtJS to serve up the <a href="https://itunes.apple.com/us/rss/topsongs/limit=100/genre=20/explicit=true/xml" target="_blank">itunes top 100 videos rss feed</a>.  It reads the feed with a plain CORS GET request (the feed sends <code>Access-Control-Allow-Origin: *</code>).' +
         '<br />',
     urls: {
         github: 'https://github.com/bradyhouse/house/tree/master/fiddles/extjs6/fiddle-0036-ItunesTop100',
@@ -91,8 +91,7 @@ Ext.define('Fiddle.Ajax', {
 }, function(Ajax) {
     Ext.Ajax.setConfig({
         defaultHeaders: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
+            Accept: 'application/json'
         },
         defaultPostHeader: 'application/json',
         useDefaultXhrHeader: false,
@@ -121,11 +120,10 @@ Ext.define('Fiddle.JsonPostProxy', {
     isJsonPostProxy: true,
     config: {
         actionMethods: {
-            read: 'POST'
+            read: 'GET'
         },
         defaultHeaders: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
+            Accept: 'application/json'
         },
         useDefaultXhrHeader: false,
         withCredentials: false,
@@ -187,21 +185,10 @@ Ext.define('Fiddle.Tunes', {
         remoteSort: false,
         autoLoad: true
     },
-    onStoreBeforeLoad: function(store, operation) {
-        var url = window.location.port ? 'http://' + window.location.hostname + ':' + window.location.port :
-            'http://' + window.location.hostname,
-            params = {
-                url: meta.urls.itunesRSSFeed,
-                allowOrigin: url,
-                convertToJson: false,
-                allowCredentials: true,
-                allowMethods: 'POST',
-                allowHeaders: 'Content-Type'
-            };
-        encodedParams = window.encodeURIComponent(params),
-            targetUrl = 'https://12-bradyhouse.rhcloud.com/passthru';
-        store.proxy.setUrl(targetUrl);
-        operation.setParams(params);
+    onStoreBeforeLoad: function (store, operation) {
+        // The OpenShift pass-thru proxy (12-bradyhouse.rhcloud.com) is gone. Apple's RSS JSON feed
+        // is CORS-enabled (Access-Control-Allow-Origin: *), so just GET it directly.
+        store.proxy.setUrl(meta.urls.itunesRSSFeed);
     },
     onProxyLoad: function(operation) {
         var me = this,
