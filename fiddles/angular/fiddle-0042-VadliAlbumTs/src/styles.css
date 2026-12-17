@@ -1,0 +1,15 @@
+/* Vadli's own stylesheet, once for the whole app */
+@import '@hetalhouse/vadli/style';
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --panel: #141821;
+  --line: #262c3a;
+  --fg: #e8ecf4;
+  --muted: #98a2b6;
+  --accent: #7aa2ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+button, input, select { font: inherit; color: inherit; }

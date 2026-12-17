@@ -1,0 +1,29 @@
+{
+  "name": "fiddle-0006-vadlialbum",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@hetalhouse/vadli": "file:vendor/hetalhouse-vadli-0.1.0.tgz",
+    "@hetalhouse/vadli-react": "file:vendor/hetalhouse-vadli-react-0.1.0.tgz",
+    "fabric": "^7.4.0",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.2",
+    "typescript": "^5"
+  }
+}

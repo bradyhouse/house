@@ -1,0 +1,74 @@
+<main class="page">
+  <section class="stage" data-testid="stage">
+    <vadli
+      [options]="options()"
+      [header]="header()"
+      [footer]="footer()"
+      [view]="view()"
+      (ready)="onReady($event)"
+      (expand)="say('opened ' + $event.name)"
+      (collapse)="say('closed')"
+      (selectionChange)="picks.set($event)"
+    />
+  </section>
+
+  <aside class="panel">
+    <div>
+      <h1>Vadli in Angular</h1>
+      <p>
+        <code>&lt;vadli&gt;</code> from <code>&#64;hetalhouse/vadli-angular</code>. Change a live input below and the control updates in place; change the photos and it starts over.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Live inputs (no restart)</h2>
+      <label>
+        Title
+        <input type="text" [value]="title()" (input)="title.set(inputValue($event))" data-testid="title-input" />
+      </label>
+      <div class="row" role="group" aria-label="View">
+        <button type="button" [attr.aria-pressed]="view() === 'cloud'" (click)="view.set('cloud')">Cloud</button>
+        <button type="button" [attr.aria-pressed]="view() === 'sheet'" (click)="view.set('sheet')">Contact sheet</button>
+      </div>
+      <label class="check">
+        <input type="checkbox" [checked]="showFooter()" (change)="showFooter.set(!showFooter())" />
+        Footer links
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>Structural input (starts over)</h2>
+      <label>
+        Photos
+        <select [value]="count()" (change)="count.set(+inputValue($event))" data-testid="count-select">
+          <option value="20">20</option>
+          <option value="40" [selected]="count() === 40">40</option>
+          <option value="80">80</option>
+        </select>
+      </label>
+      <div class="stat">
+        <span>Control created</span>
+        <b data-testid="created">{{ created() }}×</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Through the component</h2>
+      <div class="row">
+        <button type="button" (click)="pick3()" data-testid="pick3">Pick 3</button>
+        <button type="button" (click)="clearPicks()">Clear picks</button>
+        <button type="button" (click)="openFirst()" data-testid="open-first">Open the first</button>
+      </div>
+      <div class="stat">
+        <span>Picks</span>
+        <b data-testid="picks">{{ picks().length }}</b>
+      </div>
+      <ul class="log" data-testid="log" aria-label="Events">
+        @for (line of log(); track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </div>
+    <p class="hint">Tip: pick a few photos, then use the heart in the header to see only your picks.</p>
+  </aside>
+</main>
