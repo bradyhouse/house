@@ -1,7 +1,7 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
 # Compiled output
-/dist
+# NOTE: /dist is intentionally NOT ignored — the fiddle gallery serves committed builds.
 /tmp
 /out-tsc
 /bazel-out
