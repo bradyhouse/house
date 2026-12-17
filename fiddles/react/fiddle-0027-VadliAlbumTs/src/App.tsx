@@ -1,19 +1,20 @@
-import { useMemo, useRef, useState } from 'react'
-import { sampleItems } from '@hetalhouse/vadli'
+import { useRef, useState } from 'react'
 import { Vadli, type VadliInstance, type VadliItem } from '@hetalhouse/vadli-react'
 import '@hetalhouse/vadli/style'
 import './App.css'
 
 type View = 'cloud' | 'sheet'
 
-export default function App() {
-  // Options that must NOT change on every render: `items` is compared by reference, so memoize it.
-  const [count, setCount] = useState(40)
-  const items = useMemo(() => sampleItems(count), [count])
+// The photos: a JSON feed, the same file the ImageCloud fiddle draws. `feed` is just a URL; Vadli fetches it and resolves the
+// relative picture addresses against it, so nothing else is needed.
+const FEED = 'https://bradyhouse.github.io/fiddles/f/svg/fiddle-0027-ImageCloud/photo-album.json'
 
+export default function App() {
   // Live options: change them and the running control follows, with no restart.
-  const [title, setTitle] = useState("Hetal & Brady's Wedding")
+  const [title, setTitle] = useState('Vadli - Hello World')
   const [view, setView] = useState<View>('cloud')
+  // A structural option: it is only read when the control is created, so changing it creates the control again.
+  const [tiles, setTiles] = useState(48)
   const [showFooter, setShowFooter] = useState(true)
 
   // What the control reports back through its event callbacks.
@@ -30,9 +31,10 @@ export default function App() {
       <section className="stage" data-testid="stage">
         <Vadli
           ref={vadli}
-          items={items}
+          feed={FEED}
+          maxTiles={tiles}
           speed={0.6}
-          header={{ title, subtitle: 'Saturday, September 19, 2026 · Asheville, North Carolina' }}
+          header={{ title }}
           footer={showFooter ? { links: [{ label: 'Vadli on GitHub', href: 'https://github.com/hetalhouse/vadli' }] } : null}
           view={view}
           onReady={(all) => {
@@ -49,7 +51,7 @@ export default function App() {
         <div>
           <h1>Vadli in React</h1>
           <p>
-            <code>&lt;Vadli /&gt;</code> from <code>@hetalhouse/vadli-react</code>. Change a live option below and the control updates in place; change the photos and it starts over.
+            <code>&lt;Vadli /&gt;</code> from <code>@hetalhouse/vadli-react</code>. The photos are a JSON feed (<code>feed</code>), the same file the ImageCloud fiddle draws. Change a live option below and the control updates in place; change a structural one and it starts over.
           </p>
         </div>
 
@@ -76,11 +78,13 @@ export default function App() {
         <div className="card">
           <h2>Structural option (starts over)</h2>
           <label>
-            Photos
-            <select value={count} onChange={(e) => setCount(Number(e.target.value))} data-testid="count-select">
-              <option value={20}>20</option>
-              <option value={40}>40</option>
-              <option value={80}>80</option>
+            <span>
+              Tiles on screen (<code>maxTiles</code>)
+            </span>
+            <select value={tiles} onChange={(e) => setTiles(Number(e.target.value))} data-testid="tiles-select">
+              <option value={24}>24</option>
+              <option value={48}>48</option>
+              <option value={96}>96</option>
             </select>
           </label>
           <div className="stat">
@@ -92,13 +96,13 @@ export default function App() {
         <div className="card">
           <h2>Through the ref</h2>
           <div className="row">
-            <button type="button" onClick={() => items.slice(0, 3).forEach((i) => vadli.current?.select(i.id))} data-testid="pick3">
+            <button type="button" onClick={() => vadli.current?.items.slice(0, 3).forEach((i) => vadli.current?.select(i.id))} data-testid="pick3">
               Pick 3
             </button>
             <button type="button" onClick={() => vadli.current?.clearSelection()}>
               Clear picks
             </button>
-            <button type="button" onClick={() => void vadli.current?.expand(items[0].id)} data-testid="open-first">
+            <button type="button" onClick={() => vadli.current?.items[0] && void vadli.current.expand(vadli.current.items[0].id)} data-testid="open-first">
               Open the first
             </button>
           </div>

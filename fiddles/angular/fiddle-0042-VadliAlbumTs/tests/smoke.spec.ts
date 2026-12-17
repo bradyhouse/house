@@ -3,16 +3,23 @@ import { test, expect, type Page } from '@playwright/test'
 const tiles = (page: Page) => page.locator('.vadli-tile')
 const created = async (page: Page) => Number((await page.getByTestId('created').textContent())!.replace('×', ''))
 
-test('the control renders inside the Angular page, once', async ({ page }) => {
+// The photos are real pictures fetched over the network (the ImageCloud fiddle's photo-album.json): wait until they have arrived.
+const picturesLoaded = (page: Page) =>
+  expect
+    .poll(() => page.locator('.vadli-tile img').evaluateAll((els) => els.length > 0 && (els as HTMLImageElement[]).every((i) => i.complete && i.naturalWidth > 0)), { timeout: 25_000 })
+    .toBe(true)
+
+test('the photos come from the ImageCloud JSON feed, once', async ({ page }) => {
   await page.goto('/')
   await expect(tiles(page).first()).toBeVisible()
-  await expect(page.locator('.vadli-heading')).toHaveText("Hetal & Brady's Wedding")
-  await expect(page.locator('.vadli-subheading')).toContainText('September 19, 2026')
-  await expect(page.locator('.vadli-count')).toHaveText('40 photos')
+  await expect(page.locator('.vadli-heading')).toHaveText('Vadli - Hello World')
+  await expect(page.locator('.vadli-count')).toHaveText('203 photos') // every entry in photo-album.json
+  expect(await tiles(page).first().locator('img').getAttribute('src')).toContain('fiddle-0027-ImageCloud/resources/images/album/')
   await expect(page.locator('.vadli-toolbar')).toHaveCount(1)
   await expect(page.locator('.vadli-menu')).toHaveCount(1)
   await expect.poll(() => created(page)).toBe(1)
-  await page.waitForTimeout(600) // let the first frame settle for a stable thumbnail
+  await picturesLoaded(page)
+  await page.waitForTimeout(400)
   // fiddle publish reuses this shot for the portfolio thumbnail
   await page.screenshot({ path: 'tests/screenshot.png', fullPage: true })
 })
@@ -32,11 +39,13 @@ test('live inputs update the running control without restarting it', async ({ pa
 
 test('a structural input starts the control over', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.vadli-count')).toHaveText('40 photos')
+  await expect(tiles(page).first()).toBeVisible()
   await expect.poll(() => created(page)).toBe(1)
-  await page.getByTestId('count-select').selectOption('80')
-  await expect(page.locator('.vadli-count')).toHaveText('80 photos')
+  const before = await tiles(page).count()
+  await page.getByTestId('tiles-select').selectOption('24')
   await expect.poll(() => created(page)).toBe(2)
+  await expect.poll(() => tiles(page).count()).toBeLessThanOrEqual(24)
+  expect(await tiles(page).count()).toBeLessThan(before)
   await expect(page.locator('.vadli-toolbar')).toHaveCount(1) // the old one was cleaned up
 })
 
@@ -47,7 +56,7 @@ test('outputs come back into Angular, and vadli() drives the control', async ({ 
   await expect(page.getByTestId('picks')).toHaveText('3') // the selectionChange output re-rendered the page
   await expect(page.locator('.vadli-tb-picks')).toBeVisible()
   await page.getByTestId('open-first').click()
-  await expect(page.getByTestId('log')).toContainText('opened Sample 1')
+  await expect(page.getByTestId('log')).toContainText('opened _24_00045.jpg') // the first photo's name, from the feed
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('log')).toContainText('closed')
   await page.getByRole('button', { name: 'Clear picks' }).click()

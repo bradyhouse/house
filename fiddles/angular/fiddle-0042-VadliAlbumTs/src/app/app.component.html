@@ -16,7 +16,7 @@
     <div>
       <h1>Vadli in Angular</h1>
       <p>
-        <code>&lt;vadli&gt;</code> from <code>&#64;hetalhouse/vadli-angular</code>. Change a live input below and the control updates in place; change the photos and it starts over.
+        <code>&lt;vadli&gt;</code> from <code>&#64;hetalhouse/vadli-angular</code>. The photos are a JSON feed (<code>feed</code>), the same file the ImageCloud fiddle draws. Change a live input below and the control updates in place; change a structural one and it starts over.
       </p>
     </div>
 
@@ -39,11 +39,11 @@
     <div class="card">
       <h2>Structural input (starts over)</h2>
       <label>
-        Photos
-        <select [value]="count()" (change)="count.set(+inputValue($event))" data-testid="count-select">
-          <option value="20">20</option>
-          <option value="40" [selected]="count() === 40">40</option>
-          <option value="80">80</option>
+        <span>Tiles on screen (<code>maxTiles</code>)</span>
+        <select [value]="tiles()" (change)="tiles.set(+inputValue($event))" data-testid="tiles-select">
+          <option value="24">24</option>
+          <option value="48" [selected]="tiles() === 48">48</option>
+          <option value="96">96</option>
         </select>
       </label>
       <div class="stat">

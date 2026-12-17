@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, signal, viewChild } from '@angular/core'
-import { sampleItems } from '@hetalhouse/vadli'
 import { VadliComponent, type VadliItem } from '@hetalhouse/vadli-angular'
+
+// The photos: a JSON feed, the same file the ImageCloud fiddle draws. `feed` is just a URL; Vadli fetches it and resolves the
+// relative picture addresses against it.
+const FEED = 'https://bradyhouse.github.io/fiddles/f/svg/fiddle-0027-ImageCloud/photo-album.json'
 
 @Component({
   selector: 'app-root',
@@ -10,16 +13,16 @@ import { VadliComponent, type VadliItem } from '@hetalhouse/vadli-angular'
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent {
-  // Structural: `options` is a computed signal, so it keeps its identity until the photo count changes. A new object
-  // here makes the control start over; keeping it stable is how you avoid restarting it on every change detection.
-  readonly count = signal(40)
-  readonly options = computed(() => ({ items: sampleItems(this.count()), speed: 0.6 }))
+  // Structural: `options` is a computed signal, so it keeps its identity until `tiles` changes. A new object here makes the
+  // control start over; keeping it stable is how you avoid restarting it on every change detection.
+  readonly tiles = signal(48)
+  readonly options = computed(() => ({ feed: FEED, maxTiles: this.tiles(), speed: 0.6 }))
 
   // Live inputs: change them and the running control follows, with no restart.
-  readonly title = signal("Hetal & Brady's Wedding")
+  readonly title = signal('Vadli - Hello World')
   readonly view = signal<'cloud' | 'sheet'>('cloud')
   readonly showFooter = signal(true)
-  readonly header = computed(() => ({ title: this.title(), subtitle: 'Saturday, September 19, 2026 · Asheville, North Carolina' }))
+  readonly header = computed(() => ({ title: this.title() }))
   readonly footer = computed(() => (this.showFooter() ? { links: [{ label: 'Vadli on GitHub', href: 'https://github.com/hetalhouse/vadli' }] } : null))
 
   // What the control reports back through its outputs.
@@ -39,13 +42,14 @@ export class AppComponent {
   }
   pick3() {
     const v = this.album().vadli()
-    this.options().items.slice(0, 3).forEach((i) => v?.select(i.id))
+    v?.items.slice(0, 3).forEach((i) => v.select(i.id))
   }
   clearPicks() {
     this.album().vadli()?.clearSelection()
   }
   openFirst() {
-    void this.album().vadli()?.expand(this.options().items[0].id)
+    const v = this.album().vadli()
+    if (v?.items[0]) void v.expand(v.items[0].id)
   }
   inputValue(e: Event) {
     return (e.target as HTMLInputElement).value
