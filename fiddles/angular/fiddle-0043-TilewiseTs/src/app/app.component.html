@@ -1,0 +1,44 @@
+<main class="tw">
+  <div class="tw-top">
+    <h1>TILEWISE</h1>
+    <div class="tw-stats">round {{ round() }} · {{ game().maxPlays - game().guesses.length }} plays left<br /><b>{{ total() }}</b> pts</div>
+  </div>
+
+  <section class="tw-story" aria-label="the story the word came from">
+    <small>{{ story().source ? story().source + ' · ' + story().date : 'Your clue' }}@if (story().status) { · {{ story().status }} }</small>
+    <p>{{ story().sentence }}</p>
+    @if (briefing()) { <button class="tw-go" (click)="begin()">PLAY</button> }
+  </section>
+
+  <div class="tw-well" role="grid" aria-label="the well">
+    @for (r of rows(); track $index) {
+      <div class="tw-row {{ r.kind }}" role="row">
+        @for (c of r.cells; track $index) {
+          <div class="tw-cell {{ c.state }}" [attr.data-p]="c.premium" role="gridcell">{{ c.ch }}</div>
+        }
+        <span class="tw-pts">{{ r.pts !== undefined ? '+' + r.pts : '' }}</span>
+      </div>
+    }
+  </div>
+  @if (falling()) { <div class="tw-bar"><i [style.width.%]="progress()"></i></div> }
+
+  <p class="tw-msg {{ game().tone }}" aria-live="polite">{{ game().message }}</p>
+  @if (game().over) {
+    <div class="tw-end">
+      <p>{{ game().won ? 'Solved!' : 'It was ' + game().secret.toUpperCase() + '.' }}</p>
+      <button class="tw-go" (click)="again()">Play again</button>
+    </div>
+  }
+
+  <div class="tw-rack">
+    @for (t of tiles(); track t.id) {
+      <button class="tw-tile {{ t.status ?? '' }}" [disabled]="t.used || briefing() || game().over" (click)="tile(t.id)">{{ t.ch }}</button>
+    }
+  </div>
+  <div class="tw-btns">
+    @for (n of buttons; track n) {
+      <button class="tw-btn {{ n }}" [disabled]="briefing()" (click)="button(n)">{{ n.toUpperCase() }}</button>
+    }
+  </div>
+  <ul class="tw-log">@for (l of log(); track $index) { <li>{{ l.text }}</li> }</ul>
+</main>
