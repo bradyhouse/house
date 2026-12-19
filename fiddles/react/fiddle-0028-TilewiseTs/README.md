@@ -1,18 +1,18 @@
-# Tilewise — React 19
+# Tilewise · Drop — React 19
 
-A Scrabble × Wordle word game with a falling row ("Drop"), built from today's news. One secret 5-letter word hides in a rack of Scrabble tiles; build real words from the rack, get Wordle colours, and score Scrabble points on the premium squares (DL / TL / DW) of the row your word is in when you press PLAY. The row falls down the well, so a rich row is a prize you can wait for or miss. Each round opens on a news story: the sentence the word came from, with the word blanked.
+A Scrabble × Wordle word game on [cathode](https://www.npmjs.com/package/@hetalhouse/cathode)'s 3D stage: a phone-shaped panel floating over a synthwave grid. One secret 5-letter word hides in a rack of Scrabble tiles; build real words, get Wordle colours, and score Scrabble points on the premium squares (DL / TL / DW) of the row your word is in when you press PLAY. The row **falls** down a 9-row well, so a rich row is a prize you can wait for or miss, and each play joins a stack that leaves less room for the next. Every round opens on a **news story**: the sentence the word came from, with the word blanked.
 
-The same game exists in four frameworks (React, Next.js, Vue 3, Angular 19). All four share one framework-free engine (`src/tilewise/`) and one stylesheet, so the only thing that differs is how each framework **binds** to it.
+The same game is in four frameworks (React, Next.js, Vue 3, Angular 19). The game, the 3D stage and the clock are one framework-free scene (`src/scene/`, entry `mount.ts`) that each framework simply **hosts**.
 
-**Binding here:** a `useSyncExternalStore` hook subscribes to `engine.version`; the effect's cleanup stops the clock and the key listener.
+**Hosting here:** a `useEffect` mounts the scene into a `div` and returns `scene.dispose()` as its cleanup; one `useState` (`maxed`) hides the hint line while the panel is maximized.
 
 ## Play
-Click the tiles (or type), press PLAY / Enter. Backspace undoes. HINT costs points.
-`?tick=0` practice (the row never falls) · `?tick=1200` fastest · `?news=0` no news · `?news=1&seed=x` fixed puzzle with news.
+START → read the story → PLAY. Tap tiles or type; Enter plays, Backspace undoes, ◀ ▶ change page, Esc restores the view, double-click the title bar (or the ▢ button) to maximize.
+`?tick=0` practice (the row never falls) · `?tick=1200` fastest · `?news=0` no news · `?news=1&seed=x` fixed puzzle with news · `?skip=1` straight to the well.
 
 ## Run / test
 ```bash
 npm install && npm run dev
-npx playwright test     # 4 tests: play a word, keyboard, the row falls, news (mocked)
+npx playwright test     # 6 tests drive the real 3D stage through its test hook (window.__tilewise)
 ```
-News comes from Wikipedia's "In the news" and "Current events" (no key). If it can't be reached the game falls back to its built-in word list.
+Needs `@hetalhouse/cathode` ^0.27 (its Vue-free `/stage` entry, so no Vue is installed) and `three`. News comes from Wikipedia's "In the news" and "Current events" (no key); if it can't be reached the game falls back to its built-in word list.
