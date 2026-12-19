@@ -1,0 +1,6 @@
+{
+  "framework": "next",
+  "name": "fiddle-0007-TilewiseTs",
+  "start": "npm run dev -- --port 5173",
+  "createdAt": "2026-12-19T12:14:32.587Z"
+}
