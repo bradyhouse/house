@@ -1,0 +1,6 @@
+/* The page chrome around the 3D stage: full-bleed canvas + the little hint line. Shared by the four Tilewise fiddles. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #07040f; overflow: hidden; }
+.tw-stage { position: fixed; inset: 0; touch-action: none; }
+.tw-hud { position: fixed; left: 12px; bottom: 10px; max-width: 360px; color: #ff9ee6; font: 12px/1.5 ui-monospace, Menlo, monospace; opacity: .75; pointer-events: none; }
+@media (max-width: 720px) { .tw-hud { display: none; } }
