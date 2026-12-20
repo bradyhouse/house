@@ -62,8 +62,8 @@ test('the keyboard types and Backspace undoes (on the well)', async ({ page }) =
 
 test('Drop: the row falls down the well on its own', async ({ page }) => {
   await open(page, '/?seed=demo&news=0&curv=0&float=0&tick=1200&skip=1')         // 1.2 s per row is the fastest tick
-  expect((await state(page)).row).toBe(0)
-  await expect.poll(async () => (await state(page)).row, { timeout: 6000 }).toBeGreaterThan(0)
+  const r0 = (await state(page)).row                                             // however long the page took to load, it must keep falling from here
+  await expect.poll(async () => (await state(page)).row, { timeout: 6000 }).toBeGreaterThan(r0)
 })
 
 test('the news: with the feeds mocked, the round starts from a real sentence that contains the word', async ({ page }) => {
