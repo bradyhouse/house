@@ -1,40 +1,26 @@
-import { Component, HostListener, OnDestroy, OnInit, computed, signal } from '@angular/core';
-import { createEngine, handleKey, rackTiles, storyView, totalScore, wellRows } from './tilewise/engine';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
+import { mountTilewise } from './scene/mount';
+import type { Scene } from './scene/mount';
 
 /**
- * The engine is plain TypeScript. The whole "binding" is one signal that goes up when the engine changes; every `computed` reads it first, so the template
- * re-renders exactly when something changed. (The styles are global, in src/styles.css.)
+ * Angular only HOSTS the scene: mount it into a div once the view exists, dispose it when the component is destroyed, and keep one signal, `maxed`, so the
+ * hint line hides while the panel is maximized. The game, the stage and the clock are framework-free (src/app/scene/). Styles are global (src/styles.css).
  */
 @Component({
   selector: 'app-root',
   standalone: true,
-  templateUrl: './app.component.html',
+  template: `
+    <div #host class="tw-stage"></div>
+    @if (!maxed()) {
+      <div class="tw-hud">Tilewise · Drop · START, read the story, then PLAY · the row falls: PLAY early for a bonus, or wait for a better row · type or tap tiles · Enter plays · ◀ ▶ change page</div>
+    }
+  `,
 })
-export class AppComponent implements OnInit, OnDestroy {
-  readonly e = createEngine();
-  private readonly tick = signal(0);
-  private unsubscribe = this.e.subscribe(() => this.tick.set(this.e.version));
+export class AppComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('host', { static: true }) host!: ElementRef<HTMLDivElement>;
+  readonly maxed = signal(false);
+  private scene?: Scene;
 
-  readonly rows = computed(() => (this.tick(), wellRows(this.e)));
-  readonly tiles = computed(() => (this.tick(), rackTiles(this.e)));
-  readonly story = computed(() => (this.tick(), storyView(this.e)));
-  readonly total = computed(() => (this.tick(), totalScore(this.e)));
-  readonly game = computed(() => (this.tick(), this.e.session.game));
-  readonly log = computed(() => (this.tick(), this.e.session.entries.slice(-6)));
-  readonly briefing = computed(() => (this.tick(), this.e.briefing));
-  readonly falling = computed(() => (this.tick(), this.e.drop.falling && !this.e.briefing));
-  readonly progress = computed(() => (this.tick(), this.e.drop.progress * 100));
-  readonly round = computed(() => (this.tick(), this.e.session.round));
-  readonly buttons = ['play', 'undo', 'clear', 'shuffle', 'hint'] as const;
-
-  ngOnInit() { this.e.start(); }
-  ngOnDestroy() { this.e.stop(); this.unsubscribe(); }
-
-  @HostListener('window:keydown', ['$event'])
-  onKey(ev: KeyboardEvent) { if (handleKey(this.e, ev)) ev.preventDefault(); }
-
-  tile(id: number) { this.e.session.act({ type: 'tile', id }); }
-  button(name: (typeof this.buttons)[number]) { this.e.session.act({ type: 'btn', name }); }
-  again() { this.e.session.submit(); }
-  begin() { this.e.begin(); }
+  ngAfterViewInit() { this.scene = mountTilewise(this.host.nativeElement, { onMaxedChange: (m) => this.maxed.set(m) }); }
+  ngOnDestroy() { this.scene?.dispose(); }
 }
