@@ -61,6 +61,6 @@ npm test                 # 4 checks (they fetch the feed and its pictures from b
 
 The gallery serves committed builds, like the other Angular fiddles, so `dist/` is checked in (`angular.json` builds it flat into `dist/`, and `fiddle publish` rewrites its `<base href>` for the gallery). Rebuild it with `npm run build` after changing the app.
 
-## About the `vendor/` folder
+## Where the packages come from
 
-`@hetalhouse/vadli` and `@hetalhouse/vadli-angular` are not on npm yet, so `package.json` points at the two packed tarballs in `vendor/` (built from [hetalhouse/vadli](https://github.com/hetalhouse/vadli): `npm pack` for the core, `npm pack` inside `packages/vadli-angular/dist` for the Angular package). Once they are published, replace those two lines with `"@hetalhouse/vadli": "^0.1.0"` and `"@hetalhouse/vadli-angular": "^0.1.0"` and delete `vendor/`. `fabric` is an optional peer of Vadli: it powers the picks editor (View picks); without it the picks view is a plain grid.
+`@hetalhouse/vadli` and `@hetalhouse/vadli-angular` come from npm (`^0.1.0`); this fiddle used to carry packed copies in a `vendor/` folder before they were published. `fabric` is an optional peer of Vadli: it powers the picks editor (View picks); without it the picks view is a plain grid.

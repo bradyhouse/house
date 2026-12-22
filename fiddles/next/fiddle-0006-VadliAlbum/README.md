@@ -57,6 +57,6 @@ npm test                 # 4 checks (they fetch the feed and its pictures from b
 | `src/app/layout.tsx` | The Vadli stylesheet import |
 | `tests/smoke.spec.ts` | The server fetches the feed and sends an empty box; hydration starts the control; live option; a structural option; events and the ref |
 
-## About the `vendor/` folder
+## Where the packages come from
 
-`@hetalhouse/vadli` and `@hetalhouse/vadli-react` are not on npm yet, so `package.json` points at the two packed tarballs in `vendor/` (built from [hetalhouse/vadli](https://github.com/hetalhouse/vadli), `npm pack`). Once they are published, replace those two lines with `"@hetalhouse/vadli": "^0.1.0"` and `"@hetalhouse/vadli-react": "^0.1.0"` and delete `vendor/`. `fabric` is an optional peer of Vadli: it powers the picks editor (View picks); without it the picks view is a plain grid.
+`@hetalhouse/vadli` and `@hetalhouse/vadli-react` come from npm (`^0.1.0`); this fiddle used to carry packed copies in a `vendor/` folder before they were published. `fabric` is an optional peer of Vadli: it powers the picks editor (View picks); without it the picks view is a plain grid.
